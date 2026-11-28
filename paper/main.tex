@@ -1,0 +1,8 @@
+% Root entry point for editors and automated LaTeX builders.
+\def\papershellsource{Source/}
+\def\papershellrootdocument{}
+\documentclass[preprint]{elsarticle}
+\makeatletter
+\def\input@path{{Source/}}
+\makeatother
+\input{Source/paper.tex}

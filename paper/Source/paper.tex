@@ -1,0 +1,108 @@
+% !TeX root = ../main.tex
+%% ***************************************************************************
+%% Ball-Bearing Prognostics from Run-to-Failure Data: Early Degradation
+%% Detection, Ordinal Machine-Status Classification and Remaining Useful
+%% Life (RUL) Estimation
+%%
+%% Authors: Mohammed Alsulami (202612840), Bassam Alawam (202612700),
+%% Nasser Alasmari (201765530), Mohammad Almarhoon (201914630)
+%%
+%% NOTE: this file will not compile until you called the script
+%% generate-preamble.php once. See the file Readme.md to understand what
+%% to do.
+%%
+%% This paper is an instance of the PaperShell template. For more
+%% information, please visit https://github.com/sylvainhalle/PaperShell
+%% ***************************************************************************
+% Keep paths valid both when this file is compiled directly from Source/
+% and when it is loaded through the project-level main.tex entry point.
+\providecommand{\papershellsource}{}
+
+%% ---------------------------
+%% Author preamble. The contents of this file change depending on the
+%% paper class you choose.
+%% ---------------------------
+\input{preamble.inc.tex}
+
+%% ---------------------------
+%% If you wish to include additional packages, define new environments or
+%% new commands, put them in the file includes.tex
+%%
+%% Write your abstract in the file abstract.tex.
+%% ---------------------------
+
+%% ---------------------------
+%% Introduction
+%% ---------------------------
+\section{Problem Characterization} %% {{{
+
+Bearings carry the shaft load in motors, pumps and compressors, and cause about 44\,\% of large-motor failures~\cite{ieeeMotorSurvey1985}. A failing bearing usually warns first: raceway damage causes vibration, friction heat and a small speed drop. The P--F interval, from the first detectable degradation (P) to the functional failure (F), is the time left to plan maintenance.
+
+\textbf{Objective:} detect P as early as possible without false alarms, report the machine status on a four-level ordinal scale, and estimate the remaining useful life (RUL) in hours. \textbf{Data:} the public KAIST dataset~\cite{jung2024data,jung2024dib}: one NSK~6205 ball bearing at 1780\,rpm under 5.88\,kN radial and 2.94\,kN axial load, one 78-s record of $x$/$y$ vibration and bearing and room temperatures per hour, until the test stopped after 128 h (stop criterion: 85\,\textdegree C and 9\,m/s$^2$).
+
+\subsection{Key Challenges}
+
+\begin{itemize}
+  \item \textbf{Early failure (start-up):} the first hours look abnormal (the bearing starts warm, then cools), so they are kept out of the healthy baseline.
+  \item \textbf{Large data volume:} 18.5\,GB of signals become 1-s and hourly indicators.
+  \item \textbf{Operating conditions:} the room temperature shifts the readings, so the temperature rise above the room is used.
+  \item \textbf{Data noise and one failure:} noisy hourly records and one failed bearing; alarms must persist, and models are validated in time order.
+\end{itemize}
+
+%% }}} --- Section
+
+%% ---------------------------
+%% A section
+%% ---------------------------
+\section{Problem Formulation and Modeling} %% {{{
+
+The input vector at hour $t$ is $X(t) = [V_x(t),\allowbreak V_y(t),\allowbreak T(t),\allowbreak S(t),\allowbreak T_a(t)]$: the vibration in $x$ and $y$, the bearing temperature, the rotational speed (estimated from the vibration spectrum) and the room temperature. The data has no health labels, but because the bearing ran to failure, the remaining useful life $RUL(t) = t_{EOL} - t$ is known for every hour. The intended response is no longer a binary healthy/failed flag but the ordinal machine status derived from it:
+\[
+Y(t)=
+\begin{cases}
+0 \ \text{Operational}, & RUL(t) > 12\ \text{h}\\
+1 \ \text{Degraded}, & 6 < RUL(t) \le 12\ \text{h}\\
+2 \ \text{At risk}, & 3 < RUL(t) \le 6\ \text{h}\\
+3 \ \text{Fault detected}, & RUL(t) \le 3\ \text{h (stop criterion met)}
+\end{cases}
+\]
+The first warning at 12\,h leaves one working shift to plan the replacement; as the levels are ordered, a bigger error costs more. The objective is to develop $\hat{Y}(t) = f(X(t))$ and $\widehat{RUL}(t) = g(X(\tau \le t))$, using past data only.
+
+\subsection{P-Diagram}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    >=stealth,
+    node distance=0.3cm and 0.45cm,
+    factor/.style={draw, rounded corners, align=center, font=\footnotesize, inner sep=2.5pt},
+    system/.style={draw, very thick, rounded corners, align=center, font=\footnotesize, inner sep=3.5pt}
+  ]
+    \node[system] (model) {\textbf{MODEL}\\ $\hat{Y}(t)=f(X(t))$\\ $\widehat{RUL}(t)=g(X(\tau\le t))$};
+    \node[factor, left=of model] (inputs) {\textbf{INPUT SIGNALS}\\ vibration $V_x$, $V_y$; speed $S$\\ temperatures $T$, $T_a$};
+    \node[factor, right=of model] (response) {\textbf{INTENDED RESPONSE}\\ machine status $Y(t)$, 0--3\\ RUL in hours; alarm time (P)};
+    \node[factor, above=of model] (control) {\textbf{CONTROL FACTORS} (fixed in the test): load 5.88\,kN radial\\ + 2.94\,kN axial, 1780\,rpm, 5 min on / 15 min off, NSK 6205};
+    \node[factor, below=of model, xshift=-3.15cm] (noise) {\textbf{NOISE FACTORS}: sensor noise,\\ room-temperature cycle, record timing};
+    \node[factor, below=of model, xshift=3.15cm] (error) {\textbf{ERROR STATES}: false or late alarm,\\ status off by $\ge 2$ levels, RUL too high};
+    \draw[->, thick] (inputs) -- (model);
+    \draw[->, thick] (model) -- (response);
+    \draw[->, thick] (control) -- (model);
+    \draw[->, thick] (noise.north) -- (model.south west);
+    \draw[->, thick] (model.south east) -- (error.north);
+  \end{tikzpicture}
+  \caption{P-diagram of the early-detection and RUL model.}
+  \label{fig:p-diagram}
+\end{figure}
+
+%% }}} --- Section
+
+%% ---------------------------
+%% Bibliography and postamble
+%% ---------------------------
+\input{midamble.inc.tex}
+\bibliography{\papershellsource paper}
+\input{postamble.inc.tex}
+
+\end{document}
+
+%% :folding=explicit:wrap=soft:mode=latex:
