@@ -2,9 +2,9 @@
 
 <div align="center">
 
-| Notebook | Interactive dashboard (machine status, alarms, DCS load advisor) | Paper |
-|---|---|---|
-| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Bassam724/ISE518-Bearing-RUL/blob/main/ISE518_G8_Bearing_EDA_RUL_V3.ipynb) | [View dashboard](https://raw.githack.com/Bassam724/ISE518-Bearing-RUL/main/dashboard/bearing_dashboard.html) · [mirror](https://htmlpreview.github.io/?https://github.com/Bassam724/ISE518-Bearing-RUL/blob/main/dashboard/bearing_dashboard.html) | [2-page paper (PDF)](paper/ISE518_G8_Paper.pdf) |
+| Notebook | Interactive dashboard (machine status, alarms, DCS load advisor) |
+|---|---|
+| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Bassam724/ISE518-Bearing-RUL/blob/main/ISE518_G8_Bearing_EDA_RUL_V3.ipynb) | [View dashboard](https://raw.githack.com/Bassam724/ISE518-Bearing-RUL/main/dashboard/bearing_dashboard.html) · [mirror](https://htmlpreview.github.io/?https://github.com/Bassam724/ISE518-Bearing-RUL/blob/main/dashboard/bearing_dashboard.html) |
 
 </div>
 
