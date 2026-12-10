@@ -418,10 +418,35 @@ function render(){
     + `Vibration RMS reacts only at the final event, and the envelope spectrum shows no bearing defect frequency. `
     + `Recommended practice: trend temperature rise and shaft speed together with vibration, and plan replacement as soon as the status leaves ${SI[0]} Operational, before the bearing failure spreads to the shaft, impeller, motor, coupling or gearbox.`;
 }
-render();
-renderAdvisor();
-renderConsole();
-const fiDiv = document.getElementById('c_fi');
-if (fiDiv && fiDiv.on) fiDiv.on('plotly_click', ev => { const pt = ev && ev.points && ev.points[0];
-  if (pt && pt.x >= M.run_in) { conH.value = Math.round(pt.x); renderConsole(); document.getElementById('con_card').scrollIntoView({behavior:'smooth', block:'nearest'}); } });
+// The charts need plotly.js. It normally comes from cdn.plot.ly (script tag in the head). If that host is blocked on
+// this network or browser, try other public CDNs; if none can be reached, every number, text and table still works
+// and each chart area says why it is empty.
+const PLOTLY_MIRRORS = ['https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js',
+                        'https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js',
+                        'https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js'];
+function loadScript(src) {
+  return new Promise((resolve, reject) => { const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = reject; document.head.appendChild(s); });
+}
+async function ensurePlotly() {
+  for (const src of PLOTLY_MIRRORS) {
+    if (window.Plotly) return;
+    try { await loadScript(src); } catch (e) { /* blocked or offline: try the next CDN */ }
+  }
+  if (!window.Plotly) window.Plotly = { react: (div) => {
+    const el = typeof div === 'string' ? document.getElementById(div) : div;
+    if (el) el.innerHTML = '<div style="padding:28px 18px;border:1px dashed #c9ced6;border-radius:8px;color:#5c6670;font-size:13px">'
+      + 'Chart not shown: the chart library (plotly.js) could not be downloaded on this network or browser '
+      + '(cdn.plot.ly, jsDelivr, cdnjs and unpkg were tried). All numbers, texts and tables on this page still work; '
+      + 'open the page on another network, or allow scripts from these sites, to see the charts.</div>';
+    return Promise.resolve(el); } };
+}
+ensurePlotly().then(() => {
+  render();
+  renderAdvisor();
+  renderConsole();
+  const fiDiv = document.getElementById('c_fi');
+  if (fiDiv && fiDiv.on) fiDiv.on('plotly_click', ev => { const pt = ev && ev.points && ev.points[0];
+    if (pt && pt.x >= M.run_in) { conH.value = Math.round(pt.x); renderConsole(); document.getElementById('con_card').scrollIntoView({behavior:'smooth', block:'nearest'}); } });
+});
 </script></body></html>
